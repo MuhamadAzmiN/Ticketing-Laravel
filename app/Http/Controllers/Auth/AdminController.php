@@ -1,11 +1,13 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Auth;
 
 use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * AdminController - Controller untuk halaman admin
@@ -149,7 +151,10 @@ class AdminController extends Controller
 
         // User statistics (admin only)
         $userStats = null;
-        if (auth()->user()->isAdmin()) {
+        /** @var \App\Models\User|null $currentUser */
+        $currentUser = Auth::user();
+
+        if ($currentUser && $currentUser->isAdmin()) {
             $userStats = [
                 'total' => User::count(),
                 'admins' => User::where('role', 'admin')->count(),

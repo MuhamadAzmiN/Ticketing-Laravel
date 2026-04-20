@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Ticket;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * SecureController - CONTOH KODE AMAN
@@ -51,15 +52,23 @@ class SecureController extends Controller
      */
     public function index()
     {
-        $user = auth()->user();
+        /** @var \App\Models\User|null $user */
+        $user = Auth::user();
+
+        if (! $user) {
+            abort(403);
+        }
 
         // ✅ SECURE: Query berdasarkan role
-        if ($user->isAdmin()) {
+        if ($user->role === 'admin') {
             // Admin bisa lihat semua
             $tickets = Ticket::with('user')->latest()->get();
         } else {
             // User biasa hanya lihat milik sendiri
-            $tickets = $user->tickets()->with('user')->latest()->get();
+            $tickets = Ticket::with('user')
+                ->where('user_id', $user->id)
+                ->latest()
+                ->get();
         }
 
         return view('bac-lab.secure.tickets.index', compact('tickets'));
@@ -109,7 +118,9 @@ class SecureController extends Controller
         ]);
 
         // ✅ Status hanya bisa diubah admin/staff
-        if (auth()->user()->hasAnyRole(['admin', 'staff'])) {
+        $currentUser = Auth::user();
+
+        if ($currentUser && in_array($currentUser->role, ['admin', 'staff'], true)) {
             $statusValidation = $request->validate([
                 'status' => 'sometimes|in:open,in_progress,resolved,closed',
             ]);

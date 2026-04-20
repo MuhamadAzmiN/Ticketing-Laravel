@@ -5,7 +5,6 @@ use App\Http\Controllers\CsrfLabController;
 use App\Http\Controllers\DemoBladeController;
 use App\Http\Controllers\Lab\SecureController;
 use App\Http\Controllers\Lab\VulnerableController;
-use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SecurityTestController;
 use App\Http\Controllers\SqliLabController;
 use App\Http\Controllers\TicketController;
@@ -89,7 +88,7 @@ Route::middleware('auth')->group(function () {
 // ADMIN ROUTES - Protected by Role Middleware
 // MINGGU 4 HARI 2: Authorization Implementation
 // ============================================
-use App\Http\Controllers\AdminController;
+use App\Http\Controllers\Auth\AdminController;
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function () {
     // Admin Dashboard - Overview statistics
